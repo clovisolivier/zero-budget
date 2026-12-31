@@ -5,8 +5,16 @@
     "preview": {}
   },
   "deploy": {
-    "install": "npm --prefix frontend install",
-    "build": "npm --prefix frontend run build",
-    "output_directory": "frontend/dist/zero-factory/browser"
+    "install": "npm install",
+    "build": "npm run build",
+    "output_directory": "dist/zero-factory/browser"
+  },
+  "backend": {
+    "auth": {
+      "appName": "zero-factory",
+      "emailAndPassword": {
+        "enabled": true
+      }
+    }
   }
 }
