@@ -1,8 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { Category } from './category';
-import { CategoryService } from './category.service';
+import { Category } from './models/category';
+import { CategoryService } from './services/category.service';
 
 @Component({
   imports: [FormsModule],

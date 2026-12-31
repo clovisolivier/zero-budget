@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-import { Category } from './category';
+import { Category } from '../models/category';
 
 export type CategoryInput = Omit<Category, 'id'>;
 export type CategoryPatch = Partial<CategoryInput>;
