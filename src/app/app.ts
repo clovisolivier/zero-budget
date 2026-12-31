@@ -3,7 +3,10 @@ import { FormsModule } from '@angular/forms';
 
 import { Category } from './models/category';
 import { Transaction } from './models/transaction';
-import { CategoryService } from './services/category.service';
+import {
+  CategoryInUseError,
+  CategoryService,
+} from './services/category.service';
 import { TransactionService } from './services/transaction.service';
 
 @Component({
@@ -25,6 +28,7 @@ export class App {
   protected editingId: string | null = null;
   protected editName = '';
   protected editAllocatedAmount: number | null = null;
+  protected categoryError = '';
   protected transactionCategoryId = '';
   protected transactionDate = new Date().toISOString().slice(0, 10);
   protected transactionType: Transaction['type'] = 'OUTFLOW';
@@ -74,7 +78,17 @@ export class App {
   }
 
   protected deleteCategory(id: string): void {
-    this.categoryService.delete(id);
+    this.categoryError = '';
+    try {
+      this.categoryService.delete(id);
+    } catch (error) {
+      this.categoryError =
+        error instanceof CategoryInUseError
+          ? error.message
+          : 'Unable to delete the category.';
+      return;
+    }
+
     this.refreshCategories();
   }
 

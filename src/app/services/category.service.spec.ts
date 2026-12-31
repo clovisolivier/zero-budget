@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
-import { CategoryService } from './category.service';
+import { CategoryInUseError, CategoryService } from './category.service';
+import { TransactionService } from './transaction.service';
 
 describe('CategoryService', () => {
   beforeEach(() => {
@@ -8,7 +9,8 @@ describe('CategoryService', () => {
   });
 
   it('performs CRUD operations and persists them locally', () => {
-    const service = TestBed.runInInjectionContext(() => new CategoryService());
+    const transactionService = TestBed.inject(TransactionService);
+    const service = new CategoryService(transactionService);
     const created = service.create({
       name: 'Groceries',
       allocatedAmount: 500,
@@ -19,9 +21,7 @@ describe('CategoryService', () => {
     const updated = service.update(created.id, { allocatedAmount: 600 });
     expect(updated?.allocatedAmount).toBe(600);
 
-    const reloadedService = TestBed.runInInjectionContext(
-      () => new CategoryService(),
-    );
+    const reloadedService = new CategoryService(transactionService);
     expect(reloadedService.list()).toEqual([updated]);
     expect(reloadedService.delete(created.id)).toBe(true);
   });
@@ -34,7 +34,8 @@ describe('CategoryService', () => {
       throw new Error('storage unavailable');
     });
 
-    const service = TestBed.runInInjectionContext(() => new CategoryService());
+    const transactionService = TestBed.inject(TransactionService);
+    const service = new CategoryService(transactionService);
     const created = service.create({
       name: 'Transport',
       allocatedAmount: 200,
@@ -46,5 +47,23 @@ describe('CategoryService', () => {
 
     getItem.mockRestore();
     setItem.mockRestore();
+  });
+
+  it('blocks deleting a category referenced by a transaction', () => {
+    const transactionService = TestBed.inject(TransactionService);
+    const service = new CategoryService(transactionService);
+    const category = service.create({
+      name: 'Transport',
+      allocatedAmount: 200,
+    });
+    transactionService.create({
+      categoryId: category.id,
+      date: '2026-12-31',
+      amount: 25,
+      type: 'OUTFLOW',
+    });
+
+    expect(() => service.delete(category.id)).toThrow(CategoryInUseError);
+    expect(service.getById(category.id)).toEqual(category);
   });
 });
