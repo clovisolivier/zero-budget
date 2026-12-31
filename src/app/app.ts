@@ -8,6 +8,7 @@ import {
   CategoryNameConflictError,
   CategoryService,
 } from './services/category.service';
+import { MonthlyAllocationService } from './services/monthly-allocation.service';
 import { TransactionService } from './services/transaction.service';
 
 @Component({
@@ -19,6 +20,7 @@ import { TransactionService } from './services/transaction.service';
 export class App {
   private readonly categoryService = inject(CategoryService);
   private readonly transactionService = inject(TransactionService);
+  private readonly monthlyAllocationService = inject(MonthlyAllocationService);
 
   protected readonly categories = signal<Category[]>(this.categoryService.list());
   protected readonly transactions = signal<Transaction[]>(
@@ -30,12 +32,18 @@ export class App {
   protected editName = '';
   protected editAllocatedAmount: number | null = null;
   protected categoryError = '';
+  protected activeMonth = new Date().toISOString().slice(0, 7);
+  protected allocationValues: Record<string, number | null> = {};
   protected transactionCategoryId = '';
   protected transactionDate = new Date().toISOString().slice(0, 10);
   protected transactionType: Transaction['type'] = 'OUTFLOW';
   protected transactionAmount: number | null = null;
   protected transactionMemo = '';
   protected editingTransactionId: string | null = null;
+
+  constructor() {
+    this.refreshAllocationValues();
+  }
 
   protected createCategory(): void {
     const name = this.name.trim();
@@ -109,6 +117,27 @@ export class App {
     this.refreshCategories();
   }
 
+  protected changeMonth(): void {
+    this.refreshAllocationValues();
+  }
+
+  protected allocationFor(categoryId: string): number {
+    return this.monthlyAllocationService.get(categoryId, this.activeMonth);
+  }
+
+  protected saveAllocation(categoryId: string): void {
+    const amount = this.allocationValues[categoryId];
+    if (amount === null || amount === undefined) {
+      return;
+    }
+
+    this.monthlyAllocationService.set(
+      categoryId,
+      this.activeMonth,
+      amount,
+    );
+  }
+
   protected createTransaction(): void {
     if (
       !this.transactionCategoryId ||
@@ -175,7 +204,11 @@ export class App {
     }
 
     const transactionTotal = this.transactions()
-      .filter((transaction) => transaction.categoryId === categoryId)
+      .filter(
+        (transaction) =>
+          transaction.categoryId === categoryId &&
+          transaction.date.slice(0, 7) === this.activeMonth,
+      )
       .reduce(
         (total, transaction) =>
           total +
@@ -185,7 +218,7 @@ export class App {
         0,
       );
 
-    return category.allocatedAmount + transactionTotal;
+    return this.allocationFor(categoryId) + transactionTotal;
   }
 
   protected categoryNameFor(categoryId: string): string {
@@ -197,6 +230,16 @@ export class App {
 
   private refreshCategories(): void {
     this.categories.set(this.categoryService.list());
+    this.refreshAllocationValues();
+  }
+
+  private refreshAllocationValues(): void {
+    this.allocationValues = Object.fromEntries(
+      this.categories().map((category) => [
+        category.id,
+        this.allocationFor(category.id),
+      ]),
+    );
   }
 
   private refreshTransactions(): void {

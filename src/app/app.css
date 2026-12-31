@@ -29,6 +29,11 @@ form h2 {
   margin: 0;
 }
 
+.month-selector {
+  max-width: 16rem;
+  margin-bottom: 1.5rem;
+}
+
 .error {
   margin: 0 0 1rem;
   flex-basis: 100%;
