@@ -188,6 +188,13 @@ export class App {
     return category.allocatedAmount + transactionTotal;
   }
 
+  protected categoryNameFor(categoryId: string): string {
+    return (
+      this.categories().find((category) => category.id === categoryId)?.name ??
+      'Catégorie introuvable'
+    );
+  }
+
   private refreshCategories(): void {
     this.categories.set(this.categoryService.list());
   }

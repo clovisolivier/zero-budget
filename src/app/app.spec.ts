@@ -28,4 +28,21 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Add transaction');
   });
+
+  it('should resolve existing and orphaned transaction category names', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance as unknown as {
+      categories: { set(value: { id: string; name: string; allocatedAmount: number }[]): void };
+      categoryNameFor(categoryId: string): string;
+    };
+
+    app.categories.set([
+      { id: 'category-1', name: 'Alimentation', allocatedAmount: 500 },
+    ]);
+
+    expect(app.categoryNameFor('category-1')).toBe('Alimentation');
+    expect(app.categoryNameFor('missing-category')).toBe(
+      'Catégorie introuvable',
+    );
+  });
 });
