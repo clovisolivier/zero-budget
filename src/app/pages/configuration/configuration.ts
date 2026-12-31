@@ -41,10 +41,15 @@ export class Configuration {
 
     this.categoryError = '';
     try {
-      this.categoryService.create({
+      const category = this.categoryService.create({
         name,
         allocatedAmount: this.allocatedAmount,
       });
+      this.monthlyAllocationService.set(
+        category.id,
+        this.activeMonth,
+        this.allocatedAmount,
+      );
     } catch (error) {
       this.categoryError = this.categoryErrorMessage(error);
       return;
