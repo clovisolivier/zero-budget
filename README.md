@@ -4,7 +4,7 @@ Budget app built on AWS Amplify Gen 3 with Angular.
 
 ## Project structure
 
-- `frontend/`: Angular application
+- Angular application files are located at the repository root
 - `amplify.jsonc`: Amplify build and deployment configuration
 
 ## AWS CLI and Amplify setup
@@ -97,17 +97,17 @@ To deploy a named environment:
 aws amplifygen3 deploy --env production
 ```
 
-The Amplify build uses `frontend/` and publishes
-`frontend/dist/zero-factory/browser`.
+The Amplify build uses the repository root and publishes
+`dist/zero-factory/browser`.
 
 ## Run locally
 
 ```bash
-npm --prefix frontend start
+npm start
 ```
 
 ## Build
 
 ```bash
-npm --prefix frontend run build
+npm run build
 ```
