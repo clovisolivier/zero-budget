@@ -5,6 +5,17 @@
     <p class="error" role="alert">{{ categoryError }}</p>
   }
 
+  <label class="month-selector">
+    Budget month
+    <input
+      name="activeMonth"
+      [(ngModel)]="activeMonth"
+      (ngModelChange)="changeMonth()"
+      type="month"
+      required
+    />
+  </label>
+
   <form (ngSubmit)="createCategory()">
     <h2>Add category</h2>
 
@@ -62,9 +73,20 @@
           } @else {
             <span>
               <strong>{{ category.name }}</strong>
-              — allocated {{ category.allocatedAmount }},
+              — allocated {{ allocationFor(category.id) }},
               balance {{ balanceFor(category.id) }}
             </span>
+            <label>
+              Allocation
+              <input
+                [name]="'allocation-' + category.id"
+                [(ngModel)]="allocationValues[category.id]"
+                type="number"
+                min="0"
+                step="0.01"
+              />
+            </label>
+            <button type="button" (click)="saveAllocation(category.id)">Save allocation</button>
             <button type="button" (click)="startEditing(category)">Edit</button>
             <button type="button" (click)="deleteCategory(category.id)">Delete</button>
           }

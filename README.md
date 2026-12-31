@@ -21,6 +21,8 @@ npm install
 - Prevent duplicate category names using a trimmed, case-insensitive comparison
 - Prevent deleting a category that is referenced by a transaction
 - Create, view, edit, and delete transactions assigned to categories
+- Assign and persist a distinct category allocation for each selected month,
+  with a `0` fallback when no allocation exists
 - Display each transaction's category name with an explicit fallback for
   orphaned category references
 - Calculate each category balance from its allocated amount, inflows, and
