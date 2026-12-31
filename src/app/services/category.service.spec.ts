@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 
-import { CategoryInUseError, CategoryService } from './category.service';
+import {
+  CategoryInUseError,
+  CategoryNameConflictError,
+  CategoryService,
+} from './category.service';
 import { TransactionService } from './transaction.service';
 
 describe('CategoryService', () => {
@@ -65,5 +69,25 @@ describe('CategoryService', () => {
 
     expect(() => service.delete(category.id)).toThrow(CategoryInUseError);
     expect(service.getById(category.id)).toEqual(category);
+  });
+
+  it('rejects normalized duplicate names but allows renaming to the same name', () => {
+    const transactionService = TestBed.inject(TransactionService);
+    const service = new CategoryService(transactionService);
+    const first = service.create({
+      name: 'Alimentation',
+      allocatedAmount: 500,
+    });
+
+    expect(() =>
+      service.create({
+        name: ' alimentation ',
+        allocatedAmount: 600,
+      }),
+    ).toThrow(CategoryNameConflictError);
+
+    expect(
+      service.update(first.id, { name: '  alimentation  ' })?.name,
+    ).toBe('alimentation');
   });
 });

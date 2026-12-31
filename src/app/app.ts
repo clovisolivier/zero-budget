@@ -5,6 +5,7 @@ import { Category } from './models/category';
 import { Transaction } from './models/transaction';
 import {
   CategoryInUseError,
+  CategoryNameConflictError,
   CategoryService,
 } from './services/category.service';
 import { TransactionService } from './services/transaction.service';
@@ -42,22 +43,31 @@ export class App {
       return;
     }
 
-    this.categoryService.create({
-      name,
-      allocatedAmount: this.allocatedAmount,
-    });
+    this.categoryError = '';
+    try {
+      this.categoryService.create({
+        name,
+        allocatedAmount: this.allocatedAmount,
+      });
+    } catch (error) {
+      this.categoryError = this.categoryErrorMessage(error);
+      return;
+    }
+
     this.refreshCategories();
     this.name = '';
     this.allocatedAmount = null;
   }
 
   protected startEditing(category: Category): void {
+    this.categoryError = '';
     this.editingId = category.id;
     this.editName = category.name;
     this.editAllocatedAmount = category.allocatedAmount;
   }
 
   protected cancelEditing(): void {
+    this.categoryError = '';
     this.editingId = null;
     this.editName = '';
     this.editAllocatedAmount = null;
@@ -69,10 +79,17 @@ export class App {
       return;
     }
 
-    this.categoryService.update(id, {
-      name,
-      allocatedAmount: this.editAllocatedAmount,
-    });
+    this.categoryError = '';
+    try {
+      this.categoryService.update(id, {
+        name,
+        allocatedAmount: this.editAllocatedAmount,
+      });
+    } catch (error) {
+      this.categoryError = this.categoryErrorMessage(error);
+      return;
+    }
+
     this.refreshCategories();
     this.cancelEditing();
   }
@@ -177,6 +194,18 @@ export class App {
 
   private refreshTransactions(): void {
     this.transactions.set(this.transactionService.list());
+  }
+
+  private categoryErrorMessage(error: unknown): string {
+    if (error instanceof CategoryInUseError) {
+      return error.message;
+    }
+
+    if (error instanceof CategoryNameConflictError) {
+      return error.message;
+    }
+
+    return 'Unable to save the category.';
   }
 
   private resetTransactionForm(): void {

@@ -18,6 +18,7 @@ npm install
 ## Features
 
 - Create, view, rename, and delete budget categories
+- Prevent duplicate category names using a trimmed, case-insensitive comparison
 - Prevent deleting a category that is referenced by a transaction
 - Create, view, edit, and delete transactions assigned to categories
 - Calculate each category balance from its allocated amount, inflows, and

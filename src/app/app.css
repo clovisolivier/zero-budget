@@ -31,6 +31,8 @@ form h2 {
 
 .error {
   margin: 0 0 1rem;
+  flex-basis: 100%;
+  margin: 0 0 1rem;
   color: #b42318;
 }
 
