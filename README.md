@@ -7,6 +7,12 @@ Budget app built on AWS Amplify Gen 3 with Angular.
 - Angular application files are located at the repository root
 - `amplify.jsonc`: Amplify build and deployment configuration
 
+Install dependencies from the repository root:
+
+```bash
+npm install
+```
+
 ## AWS CLI and Amplify setup
 
 ### GitHub Codespaces
@@ -102,9 +108,20 @@ The Amplify build uses the repository root and publishes
 
 ## Run locally
 
+Start the Angular development server directly:
+
 ```bash
 npm start
 ```
+
+To run the Angular app together with the local Amplify backend:
+
+```bash
+aws amplifygen3 local run
+```
+
+Amplify supplies the `PORT` environment variable to the `dev` npm script, and
+the Angular development server listens on that port.
 
 ## Build
 
