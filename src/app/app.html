@@ -135,6 +135,7 @@
           <li>
             <span>
               <strong>{{ transaction.date }}</strong>
+              — {{ categoryNameFor(transaction.categoryId) }}
               — {{ transaction.type }} {{ transaction.amount }}
               @if (transaction.memo) {
                 — {{ transaction.memo }}
