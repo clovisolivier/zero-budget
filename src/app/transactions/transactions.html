@@ -1,0 +1,71 @@
+<main>
+  <h1>Transactions</h1>
+
+  @if (categories().length === 0) {
+    <p>Create a category before adding a transaction.</p>
+  } @else {
+    <form (ngSubmit)="editingTransactionId ? updateTransaction(editingTransactionId) : createTransaction()">
+      <h2>{{ editingTransactionId ? 'Edit transaction' : 'Add transaction' }}</h2>
+      <label>
+        Category
+        <select name="transactionCategoryId" [(ngModel)]="transactionCategoryId" required>
+          <option value="" disabled>Select a category</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Date
+        <input name="transactionDate" [(ngModel)]="transactionDate" type="date" required />
+      </label>
+      <label>
+        Type
+        <select name="transactionType" [(ngModel)]="transactionType" required>
+          <option value="INFLOW">Inflow</option>
+          <option value="OUTFLOW">Outflow</option>
+        </select>
+      </label>
+      <label>
+        Amount
+        <input
+          name="transactionAmount"
+          [(ngModel)]="transactionAmount"
+          type="number"
+          min="0.01"
+          step="0.01"
+          required
+        />
+      </label>
+      <label>
+        Memo
+        <input name="transactionMemo" [(ngModel)]="transactionMemo" autocomplete="off" />
+      </label>
+      <button type="submit">{{ editingTransactionId ? 'Save' : 'Create' }}</button>
+      @if (editingTransactionId) {
+        <button type="button" (click)="cancelEditing()">Cancel</button>
+      }
+    </form>
+  }
+
+  @if (transactions().length === 0) {
+    <p>No transactions yet.</p>
+  } @else {
+    <ul>
+      @for (transaction of transactions(); track transaction.id) {
+        <li>
+          <span>
+            <strong>{{ transaction.date }}</strong>
+            — {{ categoryNameFor(transaction.categoryId) }}
+            — {{ transaction.type }} {{ transaction.amount }}
+            @if (transaction.memo) {
+              — {{ transaction.memo }}
+            }
+          </span>
+          <button type="button" (click)="startEditing(transaction)">Edit</button>
+          <button type="button" (click)="deleteTransaction(transaction.id)">Delete</button>
+        </li>
+      }
+    </ul>
+  }
+</main>
