@@ -1,11 +1,19 @@
 import { Injectable } from '@angular/core';
 
 import { Category } from '../models/category';
+import { TransactionService } from './transaction.service';
 
 export type CategoryInput = Omit<Category, 'id'>;
 export type CategoryPatch = Partial<CategoryInput>;
 
 const STORAGE_KEY = 'zero-factory.categories';
+
+export class CategoryInUseError extends Error {
+  constructor() {
+    super('This category cannot be deleted because it has transactions.');
+    this.name = 'CategoryInUseError';
+  }
+}
 
 export class CategoryNameConflictError extends Error {
   constructor(name: string) {
@@ -18,7 +26,7 @@ export class CategoryNameConflictError extends Error {
 export class CategoryService {
   private categories: Category[] = [];
 
-  constructor() {
+  constructor(private readonly transactionService: TransactionService) {
     this.categories = this.load();
   }
 
@@ -68,6 +76,10 @@ export class CategoryService {
   }
 
   delete(id: string): boolean {
+    if (this.transactionService.list().some((transaction) => transaction.categoryId === id)) {
+      throw new CategoryInUseError();
+    }
+
     const originalLength = this.categories.length;
     this.categories = this.categories.filter((category) => category.id !== id);
 

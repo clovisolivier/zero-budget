@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Category } from './models/category';
 import { Transaction } from './models/transaction';
 import {
+  CategoryInUseError,
   CategoryNameConflictError,
   CategoryService,
 } from './services/category.service';
@@ -94,7 +95,17 @@ export class App {
   }
 
   protected deleteCategory(id: string): void {
-    this.categoryService.delete(id);
+    this.categoryError = '';
+    try {
+      this.categoryService.delete(id);
+    } catch (error) {
+      this.categoryError =
+        error instanceof CategoryInUseError
+          ? error.message
+          : 'Unable to delete the category.';
+      return;
+    }
+
     this.refreshCategories();
   }
 
@@ -186,6 +197,10 @@ export class App {
   }
 
   private categoryErrorMessage(error: unknown): string {
+    if (error instanceof CategoryInUseError) {
+      return error.message;
+    }
+
     if (error instanceof CategoryNameConflictError) {
       return error.message;
     }
