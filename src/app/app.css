@@ -43,6 +43,15 @@ input {
   border-radius: 0.25rem;
 }
 
+select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #aeb4c1;
+  border-radius: 0.25rem;
+  background: white;
+}
+
 button {
   padding: 0.5rem 0.75rem;
   border: 0;
@@ -82,4 +91,8 @@ li form {
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+section {
+  margin-top: 2rem;
 }
