@@ -6,12 +6,24 @@ Budget app built on AWS Amplify Gen 3 with Angular.
 
 - Angular application files are located at the repository root
 - `amplify.jsonc`: Amplify build and deployment configuration
+- `src/app/models/`: TypeScript models for categories and transactions
+- `src/app/services/`: local CRUD services using browser storage
 
 Install dependencies from the repository root:
 
 ```bash
 npm install
 ```
+
+## Features
+
+- Create, view, rename, and delete budget categories
+- Prevent duplicate category names using a trimmed, case-insensitive comparison
+- Create, view, edit, and delete transactions assigned to categories
+- Calculate each category balance from its allocated amount, inflows, and
+  outflows
+- Persist categories and transactions in browser `localStorage`; the in-memory
+  cache remains available if browser storage cannot be accessed
 
 ## AWS CLI and Amplify setup
 

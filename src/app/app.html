@@ -1,6 +1,10 @@
 <main>
   <h1>Budget categories</h1>
 
+  @if (categoryError) {
+    <p class="error" role="alert">{{ categoryError }}</p>
+  }
+
   <form (ngSubmit)="createCategory()">
     <h2>Add category</h2>
 
