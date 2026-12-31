@@ -1,2 +1,113 @@
 # zero-factory
-Budget app built on AWS amplify Gen3 with Copilot
+
+Budget app built on AWS Amplify Gen 3 with Angular.
+
+## Project structure
+
+- `frontend/`: Angular application
+- `amplify.jsonc`: Amplify build and deployment configuration
+
+## AWS CLI and Amplify setup
+
+### GitHub Codespaces
+
+Codespaces does not necessarily include AWS CLI or Amplify Gen 3 support. In
+this repository, AWS CLI v2 can be installed or updated from the official AWS
+installer. From the repository root:
+
+```bash
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip -q awscliv2.zip
+sudo ./aws/install --update
+rm awscliv2.zip
+aws --version
+```
+
+The commands download AWS CLI v2, extract it, and update an existing system
+installation. In Codespaces, `sudo` is generally available without a password.
+If AWS CLI is not installed yet, omit `--update`:
+
+```bash
+sudo ./aws/install
+```
+
+The AWS CLI v2 bundle must include Amplify Gen 3 commands. Verify them with:
+
+```bash
+aws amplifygen3 help
+```
+
+If AWS CLI is already installed, no repository-local installation is needed.
+You can instead install or update AWS CLI using the official AWS instructions.
+
+### Configure AWS credentials
+
+Run:
+
+```bash
+aws configure
+```
+
+Enter an AWS access key ID, secret access key, and preferred region. For
+temporary credentials, also provide the session token with:
+
+```bash
+aws configure set aws_session_token <session-token>
+```
+
+In Codespaces, avoid storing long-lived credentials in repository files or
+committing them. Prefer temporary credentials supplied by your development
+environment or AWS IAM Identity Center:
+
+```bash
+aws configure sso
+aws sso login
+```
+
+Confirm the current identity and permissions:
+
+```bash
+aws sts get-caller-identity
+```
+
+Your AWS principal needs permission to manage Amplify Gen 3 applications,
+deployments, environments, IAM roles, and related resources.
+
+## Amplify Gen 3 deployment
+
+The app configuration is in `amplify.jsonc`. To create the cloud app from the
+repository root:
+
+```bash
+aws amplifygen3 create
+```
+
+This command may prompt for application details and create cloud resources.
+Review its output before continuing.
+
+Deploy the current project:
+
+```bash
+aws amplifygen3 deploy
+```
+
+To deploy a named environment:
+
+```bash
+aws amplifygen3 deploy --env production
+```
+
+The Amplify build uses `frontend/` and publishes
+`frontend/dist/zero-factory/browser`.
+
+## Run locally
+
+```bash
+npm --prefix frontend start
+```
+
+## Build
+
+```bash
+npm --prefix frontend run build
+```

@@ -1,0 +1,12 @@
+{
+  "name": "zero-factory",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm --prefix frontend install",
+    "build": "npm --prefix frontend run build",
+    "output_directory": "frontend/dist/zero-factory/browser"
+  }
+}
