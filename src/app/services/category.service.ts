@@ -7,6 +7,13 @@ export type CategoryPatch = Partial<CategoryInput>;
 
 const STORAGE_KEY = 'zero-factory.categories';
 
+export class CategoryNameConflictError extends Error {
+  constructor(name: string) {
+    super(`A category named "${name}" already exists.`);
+    this.name = 'CategoryNameConflictError';
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class CategoryService {
   private categories: Category[] = [];
@@ -25,8 +32,14 @@ export class CategoryService {
   }
 
   create(input: CategoryInput): Category {
+    const name = input.name.trim();
+    if (this.hasNameConflict(name)) {
+      throw new CategoryNameConflictError(name);
+    }
+
     const category: Category = {
       ...input,
+      name,
       id: this.createId(),
     };
 
@@ -41,7 +54,12 @@ export class CategoryService {
       return undefined;
     }
 
-    const updated = { ...this.categories[index], ...patch, id };
+    const name = patch.name?.trim() ?? this.categories[index].name;
+    if (this.hasNameConflict(name, id)) {
+      throw new CategoryNameConflictError(name);
+    }
+
+    const updated = { ...this.categories[index], ...patch, name, id };
     this.categories = this.categories.map((category, categoryIndex) =>
       categoryIndex === index ? updated : category,
     );
@@ -111,6 +129,15 @@ export class CategoryService {
       typeof category['id'] === 'string' &&
       typeof category['name'] === 'string' &&
       typeof category['allocatedAmount'] === 'number'
+    );
+  }
+
+  private hasNameConflict(name: string, excludedId?: string): boolean {
+    const normalizedName = name.trim().toLocaleLowerCase();
+    return this.categories.some(
+      (category) =>
+        category.id !== excludedId &&
+        category.name.trim().toLocaleLowerCase() === normalizedName,
     );
   }
 }

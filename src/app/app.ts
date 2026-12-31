@@ -3,7 +3,10 @@ import { FormsModule } from '@angular/forms';
 
 import { Category } from './models/category';
 import { Transaction } from './models/transaction';
-import { CategoryService } from './services/category.service';
+import {
+  CategoryNameConflictError,
+  CategoryService,
+} from './services/category.service';
 import { TransactionService } from './services/transaction.service';
 
 @Component({
@@ -25,6 +28,7 @@ export class App {
   protected editingId: string | null = null;
   protected editName = '';
   protected editAllocatedAmount: number | null = null;
+  protected categoryError = '';
   protected transactionCategoryId = '';
   protected transactionDate = new Date().toISOString().slice(0, 10);
   protected transactionType: Transaction['type'] = 'OUTFLOW';
@@ -38,22 +42,31 @@ export class App {
       return;
     }
 
-    this.categoryService.create({
-      name,
-      allocatedAmount: this.allocatedAmount,
-    });
+    this.categoryError = '';
+    try {
+      this.categoryService.create({
+        name,
+        allocatedAmount: this.allocatedAmount,
+      });
+    } catch (error) {
+      this.categoryError = this.categoryErrorMessage(error);
+      return;
+    }
+
     this.refreshCategories();
     this.name = '';
     this.allocatedAmount = null;
   }
 
   protected startEditing(category: Category): void {
+    this.categoryError = '';
     this.editingId = category.id;
     this.editName = category.name;
     this.editAllocatedAmount = category.allocatedAmount;
   }
 
   protected cancelEditing(): void {
+    this.categoryError = '';
     this.editingId = null;
     this.editName = '';
     this.editAllocatedAmount = null;
@@ -65,10 +78,17 @@ export class App {
       return;
     }
 
-    this.categoryService.update(id, {
-      name,
-      allocatedAmount: this.editAllocatedAmount,
-    });
+    this.categoryError = '';
+    try {
+      this.categoryService.update(id, {
+        name,
+        allocatedAmount: this.editAllocatedAmount,
+      });
+    } catch (error) {
+      this.categoryError = this.categoryErrorMessage(error);
+      return;
+    }
+
     this.refreshCategories();
     this.cancelEditing();
   }
@@ -163,6 +183,14 @@ export class App {
 
   private refreshTransactions(): void {
     this.transactions.set(this.transactionService.list());
+  }
+
+  private categoryErrorMessage(error: unknown): string {
+    if (error instanceof CategoryNameConflictError) {
+      return error.message;
+    }
+
+    return 'Unable to save the category.';
   }
 
   private resetTransactionForm(): void {

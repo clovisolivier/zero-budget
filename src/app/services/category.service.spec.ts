@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 
-import { CategoryService } from './category.service';
+import {
+  CategoryNameConflictError,
+  CategoryService,
+} from './category.service';
 
 describe('CategoryService', () => {
   beforeEach(() => {
@@ -46,5 +49,24 @@ describe('CategoryService', () => {
 
     getItem.mockRestore();
     setItem.mockRestore();
+  });
+
+  it('rejects normalized duplicate names but allows renaming to the same name', () => {
+    const service = TestBed.runInInjectionContext(() => new CategoryService());
+    const first = service.create({
+      name: 'Alimentation',
+      allocatedAmount: 500,
+    });
+
+    expect(() =>
+      service.create({
+        name: ' alimentation ',
+        allocatedAmount: 600,
+      }),
+    ).toThrow(CategoryNameConflictError);
+
+    expect(
+      service.update(first.id, { name: '  alimentation  ' })?.name,
+    ).toBe('alimentation');
   });
 });
