@@ -1,13 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { Category } from '../models/category';
+import { Category } from '../../models/category';
 import {
   CategoryInUseError,
   CategoryNameConflictError,
   CategoryService,
-} from '../services/category.service';
-import { MonthlyAllocationService } from '../services/monthly-allocation.service';
+} from '../../services/category.service';
+import { MonthlyAllocationService } from '../../services/monthly-allocation.service';
 
 @Component({
   imports: [FormsModule],

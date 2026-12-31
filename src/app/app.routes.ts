@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 
-import { Configuration } from './configuration/configuration';
-import { Transactions } from './transactions/transactions';
+import { Configuration } from './pages/configuration/configuration';
+import { Transactions } from './pages/transactions/transactions';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'configuration', pathMatch: 'full' },

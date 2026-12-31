@@ -1,10 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { Category } from '../models/category';
-import { Transaction } from '../models/transaction';
-import { CategoryService } from '../services/category.service';
-import { TransactionService } from '../services/transaction.service';
+import { Category } from '../../models/category';
+import { Transaction } from '../../models/transaction';
+import { CategoryService } from '../../services/category.service';
+import { TransactionService } from '../../services/transaction.service';
 
 @Component({
   imports: [FormsModule],
