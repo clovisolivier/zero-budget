@@ -4,6 +4,36 @@ import { MonthlyAllocation } from '../models/monthly-allocation';
 
 const STORAGE_KEY = 'zero-factory.monthly-allocations';
 
+export interface ReallocationResult {
+  sourceAmount: number | null;
+  destinationAmount: number | null;
+}
+
+export function calculateMonthlyReallocation(
+  sourceAmount: number | null,
+  destinationAmount: number | null,
+  amount: number,
+): ReallocationResult {
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new Error('Transfer amount must be greater than zero.');
+  }
+
+  if (sourceAmount === null && destinationAmount === null) {
+    throw new Error('Select a source or destination category.');
+  }
+
+  if (sourceAmount !== null && sourceAmount < amount) {
+    throw new Error('Transfer amount exceeds the available allocation.');
+  }
+
+  return {
+    sourceAmount:
+      sourceAmount === null ? null : sourceAmount - amount,
+    destinationAmount:
+      destinationAmount === null ? null : destinationAmount + amount,
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class MonthlyAllocationService {
   private allocations: MonthlyAllocation[] = [];
@@ -42,6 +72,36 @@ export class MonthlyAllocationService {
 
     this.save();
     return { ...allocation };
+  }
+
+  transfer(
+    sourceCategoryId: string | null,
+    destinationCategoryId: string | null,
+    month: string,
+    amount: number,
+  ): void {
+    if (sourceCategoryId === destinationCategoryId) {
+      throw new Error('Source and destination categories must be different.');
+    }
+
+    const sourceAmount = sourceCategoryId
+      ? this.get(sourceCategoryId, month)
+      : null;
+    const destinationAmount = destinationCategoryId
+      ? this.get(destinationCategoryId, month)
+      : null;
+    const result = calculateMonthlyReallocation(
+      sourceAmount,
+      destinationAmount,
+      amount,
+    );
+
+    if (sourceCategoryId && result.sourceAmount !== null) {
+      this.set(sourceCategoryId, month, result.sourceAmount);
+    }
+    if (destinationCategoryId && result.destinationAmount !== null) {
+      this.set(destinationCategoryId, month, result.destinationAmount);
+    }
   }
 
   list(): MonthlyAllocation[] {
