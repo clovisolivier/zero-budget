@@ -22,6 +22,13 @@ export class CategoryInUseError extends Error {
   }
 }
 
+export class InvalidMonthlyTargetError extends Error {
+  constructor() {
+    super('Monthly target must be a finite number greater than or equal to zero.');
+    this.name = 'InvalidMonthlyTargetError';
+  }
+}
+
 export class CategoryNameConflictError extends Error {
   constructor(name: string) {
     super(`A category named "${name}" already exists.`);
@@ -48,6 +55,7 @@ export class CategoryService {
 
   create(input: CategoryInput): Category {
     const name = input.name.trim();
+    this.validateTarget(input.targetMonthlyAmount);
     if (this.hasNameConflict(name)) {
       throw new CategoryNameConflictError(name);
     }
@@ -70,6 +78,9 @@ export class CategoryService {
     }
 
     const name = patch.name?.trim() ?? this.categories[index].name;
+    const targetMonthlyAmount =
+      patch.targetMonthlyAmount ?? this.categories[index].targetMonthlyAmount;
+    this.validateTarget(targetMonthlyAmount);
     if (this.hasNameConflict(name, id)) {
       throw new CategoryNameConflictError(name);
     }
@@ -166,6 +177,15 @@ export class CategoryService {
         category.id !== excludedId &&
         category.name.trim().toLocaleLowerCase() === normalizedName,
     );
+  }
+
+  private validateTarget(targetMonthlyAmount: number): void {
+    if (
+      !Number.isFinite(targetMonthlyAmount) ||
+      targetMonthlyAmount < 0
+    ) {
+      throw new InvalidMonthlyTargetError();
+    }
   }
 
 }

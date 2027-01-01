@@ -90,4 +90,22 @@ describe('CategoryService', () => {
       service.update(first.id, { name: '  alimentation  ' })?.name,
     ).toBe('alimentation');
   });
+
+  it('rejects missing, negative, and non-finite monthly targets', () => {
+    const transactionService = TestBed.inject(TransactionService);
+    const service = new CategoryService(transactionService);
+
+    expect(() =>
+      service.create({
+        name: 'Invalid',
+        targetMonthlyAmount: Number.NaN,
+      }),
+    ).toThrow();
+    expect(() =>
+      service.create({
+        name: 'Invalid',
+        targetMonthlyAmount: -1,
+      }),
+    ).toThrow();
+  });
 });

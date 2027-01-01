@@ -6,6 +6,7 @@ import {
   CategoryInUseError,
   CategoryNameConflictError,
   CategoryService,
+  InvalidMonthlyTargetError,
 } from '../../services/category.service';
 
 @Component({
@@ -27,7 +28,11 @@ export class Configuration {
 
   protected createCategory(): void {
     const name = this.name.trim();
-    if (!name || this.targetMonthlyAmount === null) {
+    if (
+      !name ||
+      this.targetMonthlyAmount === null ||
+      this.targetMonthlyAmount < 0
+    ) {
       return;
     }
 
@@ -63,7 +68,11 @@ export class Configuration {
 
   protected updateCategory(id: string): void {
     const name = this.editName.trim();
-    if (!name || this.editTargetMonthlyAmount === null) {
+    if (
+      !name ||
+      this.editTargetMonthlyAmount === null ||
+      this.editTargetMonthlyAmount < 0
+    ) {
       return;
     }
 
@@ -107,6 +116,10 @@ export class Configuration {
     }
 
     if (error instanceof CategoryNameConflictError) {
+      return error.message;
+    }
+
+    if (error instanceof InvalidMonthlyTargetError) {
       return error.message;
     }
 
