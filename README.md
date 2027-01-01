@@ -24,10 +24,8 @@ npm install
 - Create, view, edit, and delete transactions assigned to categories
 - Assign and persist a distinct category allocation for each selected month,
   with a `0` fallback when no allocation exists
-- Reallocate monthly allocations between categories or to/from the
-  unallocated amount
-- Define optional per-category monthly budget targets and apply them to
-  future months without overwriting manual allocations
+- Define and persist a monthly target amount for each category from
+  Configuration
 - Display each transaction's category name with an explicit fallback for
   orphaned category references
 - Calculate each category balance from its allocated amount, inflows, and

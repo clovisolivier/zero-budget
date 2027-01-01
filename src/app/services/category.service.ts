@@ -6,6 +6,13 @@ import { TransactionService } from './transaction.service';
 export type CategoryInput = Omit<Category, 'id'>;
 export type CategoryPatch = Partial<CategoryInput>;
 
+interface StoredCategory {
+  id: string;
+  name: string;
+  targetMonthlyAmount?: number;
+  allocatedAmount?: number;
+}
+
 const STORAGE_KEY = 'zero-factory.categories';
 
 export class CategoryInUseError extends Error {
@@ -100,7 +107,14 @@ export class CategoryService {
 
       const parsed: unknown = JSON.parse(serialized);
       return Array.isArray(parsed)
-        ? parsed.filter((item): item is Category => this.isCategory(item))
+        ? parsed
+            .filter((item): item is StoredCategory => this.isStoredCategory(item))
+            .map((category) => ({
+              id: category.id,
+              name: category.name,
+              targetMonthlyAmount:
+                category.targetMonthlyAmount ?? category.allocatedAmount ?? 0,
+            }))
         : [];
     } catch {
       return [];
@@ -131,7 +145,7 @@ export class CategoryService {
     return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   }
 
-  private isCategory(value: unknown): value is Category {
+  private isStoredCategory(value: unknown): value is StoredCategory {
     if (typeof value !== 'object' || value === null) {
       return false;
     }
@@ -140,7 +154,8 @@ export class CategoryService {
     return (
       typeof category['id'] === 'string' &&
       typeof category['name'] === 'string' &&
-      typeof category['allocatedAmount'] === 'number'
+      (typeof category['targetMonthlyAmount'] === 'number' ||
+        typeof category['allocatedAmount'] === 'number')
     );
   }
 
@@ -152,4 +167,5 @@ export class CategoryService {
         category.name.trim().toLocaleLowerCase() === normalizedName,
     );
   }
+
 }

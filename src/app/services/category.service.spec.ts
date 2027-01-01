@@ -17,13 +17,13 @@ describe('CategoryService', () => {
     const service = new CategoryService(transactionService);
     const created = service.create({
       name: 'Groceries',
-      allocatedAmount: 500,
+      targetMonthlyAmount: 500,
     });
 
     expect(service.getById(created.id)).toEqual(created);
 
-    const updated = service.update(created.id, { allocatedAmount: 600 });
-    expect(updated?.allocatedAmount).toBe(600);
+    const updated = service.update(created.id, { targetMonthlyAmount: 600 });
+    expect(updated?.targetMonthlyAmount).toBe(600);
 
     const reloadedService = new CategoryService(transactionService);
     expect(reloadedService.list()).toEqual([updated]);
@@ -42,7 +42,7 @@ describe('CategoryService', () => {
     const service = new CategoryService(transactionService);
     const created = service.create({
       name: 'Transport',
-      allocatedAmount: 200,
+      targetMonthlyAmount: 200,
     });
 
     expect(service.getById(created.id)).toEqual(created);
@@ -58,7 +58,7 @@ describe('CategoryService', () => {
     const service = new CategoryService(transactionService);
     const category = service.create({
       name: 'Transport',
-      allocatedAmount: 200,
+      targetMonthlyAmount: 200,
     });
     transactionService.create({
       categoryId: category.id,
@@ -76,13 +76,13 @@ describe('CategoryService', () => {
     const service = new CategoryService(transactionService);
     const first = service.create({
       name: 'Alimentation',
-      allocatedAmount: 500,
+      targetMonthlyAmount: 500,
     });
 
     expect(() =>
       service.create({
         name: ' alimentation ',
-        allocatedAmount: 600,
+        targetMonthlyAmount: 600,
       }),
     ).toThrow(CategoryNameConflictError);
 
