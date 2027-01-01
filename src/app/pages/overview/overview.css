@@ -12,11 +12,13 @@
 table {
   border-collapse: collapse;
   width: 100%;
+  background: var(--surface-background);
+  color: var(--app-text);
 }
 
 th,
 td {
-  border: 1px solid #ccc;
+  border: 1px solid var(--surface-border);
   padding: 0.5rem;
   text-align: right;
 }
