@@ -54,7 +54,13 @@ describe('Overview', () => {
     component.activeMonth = '2026-12';
     component.changeMonth();
 
-    const summary = component.summaries()[0];
+    const summary = component
+      .summaries()
+      .find((item) => item.allocation === 450);
+    expect(summary).toBeDefined();
+    if (!summary) {
+      throw new Error('Expected the Groceries summary');
+    }
     expect({
       allocation: summary.allocation,
       inflow: summary.inflow,

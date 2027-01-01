@@ -1,60 +1,191 @@
 <main>
-  <h1>Configuration</h1>
+  <header class="page-header">
+    <div id="configuration-page-heading">
+      <p class="eyebrow">Budget setup</p>
+      <h1>Monthly expenses</h1>
+      <p class="subtitle">Review the typical expenses for a new budget, then customize your targets.</p>
+    </div>
+  </header>
 
   @if (categoryError) {
     <p class="error" role="alert">{{ categoryError }}</p>
   }
 
-  <form (ngSubmit)="createCategory()">
-    <h2>Add category</h2>
-    <label>
-      Name
-      <input name="name" [(ngModel)]="name" required autocomplete="off" />
-    </label>
-    <label>
-      Monthly target
-      <input
-        name="targetMonthlyAmount"
-        [(ngModel)]="targetMonthlyAmount"
-        type="number"
-        min="0"
-        step="0.01"
-      />
-    </label>
-    <button type="submit">Create</button>
-  </form>
+  <app-income-panel (monthlyIncomeChange)="monthlyIncome.set($event)" />
 
-  @if (categories().length === 0) {
-    <p>No categories yet.</p>
-  } @else {
-    <ul>
-      @for (category of categories(); track category.id) {
-        <li>
-          @if (editingId === category.id) {
-            <form (ngSubmit)="updateCategory(category.id)">
-              <input name="editName" [(ngModel)]="editName" required aria-label="Category name" />
-              <input
-                name="editTargetMonthlyAmount"
-                [(ngModel)]="editTargetMonthlyAmount"
-                type="number"
-                min="0"
-                step="0.01"
-                required
-                aria-label="Monthly target"
-              />
-              <button type="submit">Save</button>
-              <button type="button" (click)="cancelEditing()">Cancel</button>
-            </form>
-          } @else {
-            <span>
-              <strong>{{ category.name }}</strong>
-              — monthly target {{ category.targetMonthlyAmount }}
-            </span>
-            <button type="button" (click)="startEditing(category)">Edit</button>
-            <button type="button" (click)="deleteCategory(category.id)">Delete</button>
-          }
-        </li>
-      }
-    </ul>
+  <app-allocation-summary
+    [categoryCount]="categories().length"
+    [totalMonthlyTarget]="totalMonthlyTarget()"
+    [unallocatedAmount]="unallocatedAmount()"
+    [monthlyIncome]="monthlyIncome()"
+    (editIncome)="editIncome()"
+  />
+
+  @if (unallocatedAmount() !== null && unallocatedAmount() !== 0) {
+    <app-allocation-guide
+      [unallocatedAmount]="unallocatedAmount()!"
+      [overAllocated]="unallocatedAmount()! < 0"
+      (allocateToEmergencyFund)="allocateRemainingToEmergencyFund()"
+    />
   }
+
+  <div id="configuration-grid" class="configuration-grid">
+    <section id="expenses-categories" class="panel categories-panel">
+      <div id="expenses-section-heading" class="section-heading">
+        <div id="expenses-section-title">
+          <h2>Typical monthly expenses</h2>
+          <p>Start with these common categories and allocate an amount to each.</p>
+        </div>
+        <button id="categories-reset" type="button" class="reset-button" (click)="resetCategories()">Reset categories</button>
+      </div>
+
+      @if (categories().length === 0) {
+        <p class="empty">No categories yet.</p>
+      } @else {
+        <div id="expenses-table-wrapper" class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Expense category</th>
+                <th>Expense amount</th>
+                <th><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (category of categories(); track category.id) {
+                @if (editingId === category.id) {
+                  <tr class="editing-row">
+                    <td colspan="3">
+                      <form class="edit-form" (ngSubmit)="updateCategory(category.id)">
+                        <label>
+                          Expense category
+                          <input
+                            name="editName"
+                            [(ngModel)]="editName"
+                            required
+                            aria-label="Category name"
+                          />
+                        </label>
+                        <label>
+                          Expense amount
+                          <input
+                            name="editTargetMonthlyAmount"
+                            [(ngModel)]="editTargetMonthlyAmount"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            required
+                            aria-label="Monthly target"
+                          />
+                        </label>
+                        <label>
+                          Frequency
+                          <select name="editTargetFrequency" [(ngModel)]="editTargetFrequency">
+                            <option value="monthly">Monthly</option>
+                            <option value="bimonthly">Every 2 months</option>
+                            <option value="annual">Annually</option>
+                          </select>
+                        </label>
+                        <div id="category-edit-actions" class="edit-actions">
+                          <button id="category-edit-save" type="submit">Save</button>
+                          <button id="category-edit-cancel" type="button" class="secondary" (click)="cancelEditing()">Cancel</button>
+                        </div>
+                      </form>
+                    </td>
+                  </tr>
+                } @else {
+                  <tr>
+                    <td class="category-name">
+                      <button
+                        id="category-name-edit-{{ category.id }}"
+                        type="button"
+                        class="editable-value"
+                        (click)="startEditing(category)"
+                        [attr.aria-label]="'Edit ' + category.name"
+                      >
+                        {{ category.name }}
+                      </button>
+                    </td>
+                    <td class="category-target">
+                      <button
+                        id="category-target-edit-{{ category.id }}"
+                        type="button"
+                        class="editable-value"
+                        (click)="startEditing(category)"
+                        [attr.aria-label]="'Edit monthly target for ' + category.name"
+                      >
+                        {{ formatAmount(category.targetAmount ?? category.targetMonthlyAmount) }}
+                        <small>
+                          {{ category.targetFrequency === 'bimonthly' ? 'every 2 months' : category.targetFrequency === 'annual' ? 'annually' : 'monthly' }}
+                          · {{ formatAmount(category.targetMonthlyAmount) }} monthly
+                        </small>
+                      </button>
+                    </td>
+                    <td class="row-actions">
+                      <button
+                        id="category-icon-edit-{{ category.id }}"
+                        type="button"
+                        class="icon-button"
+                        (click)="startEditing(category)"
+                        [attr.aria-label]="'Edit ' + category.name"
+                        title="Edit"
+                      >
+                        <span aria-hidden="true">✎</span>
+                      </button>
+                      <button
+                        id="category-icon-delete-{{ category.id }}"
+                        type="button"
+                        class="icon-button danger"
+                        (click)="deleteCategory(category.id)"
+                        [attr.aria-label]="'Delete ' + category.name"
+                        title="Delete"
+                      >
+                        <span aria-hidden="true">🗑</span>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <aside class="panel add-panel">
+      <div id="add-expense-section-heading" class="section-heading">
+        <div id="add-expense-section-title">
+          <h2>Add an expense</h2>
+          <p>Add a category that is missing from the typical list.</p>
+        </div>
+      </div>
+
+      <form class="add-form" (ngSubmit)="createCategory()">
+        <label>
+          Expense name
+          <input name="name" [(ngModel)]="name" required autocomplete="off" />
+        </label>
+        <label>
+          Expense amount
+          <input
+            name="targetMonthlyAmount"
+            [(ngModel)]="targetMonthlyAmount"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="0.00"
+          />
+        </label>
+        <label>
+          Frequency
+          <select name="targetFrequency" [(ngModel)]="targetFrequency">
+            <option value="monthly">Monthly</option>
+            <option value="bimonthly">Every 2 months</option>
+            <option value="annual">Annually</option>
+          </select>
+        </label>
+        <button id="expense-add" type="submit">Add expense</button>
+      </form>
+    </aside>
+  </div>
 </main>

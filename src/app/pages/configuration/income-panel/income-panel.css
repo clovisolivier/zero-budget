@@ -1,0 +1,183 @@
+.income-panel {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.8fr) minmax(8rem, 0.8fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  padding: 0.85rem 1rem;
+  overflow: hidden;
+  background: var(--surface-background);
+  border: 1px solid var(--surface-border);
+  border-radius: 0.75rem;
+}
+
+.income-panel h2,
+.income-heading {
+  margin: 0;
+}
+
+.income-panel h2 {
+  display: inline;
+  font-size: 1rem;
+}
+
+.income-heading strong {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--button-background);
+  font-size: 1.05rem;
+}
+
+.income-source-form {
+  display: grid;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.income-source-form,
+.income-source-list {
+  grid-column: 1 / -1;
+}
+
+.income-source-form {
+  grid-template-columns: 1.5fr 1fr 1fr auto;
+  padding: 0.75rem;
+}
+
+.income-source-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.income-source-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--surface-border);
+}
+
+.income-source-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.income-source-list li div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.income-source-list li span {
+  color: color-mix(in srgb, var(--input-text) 68%, transparent);
+  font-size: 0.85rem;
+}
+
+.add-income-source {
+  min-height: 2.75rem;
+  margin: 0;
+  background: transparent;
+  border: 1px solid var(--surface-border);
+  color: var(--input-text);
+}
+
+.income-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.hide-income-panel {
+  grid-column: 1 / -1;
+  justify-self: end;
+  min-height: 2.25rem;
+  margin: 0;
+  background: transparent;
+  border: 1px solid var(--surface-border);
+  color: var(--input-text);
+}
+
+.edit-income-panel {
+  grid-column: 3;
+  min-height: 2.25rem;
+  margin: 0;
+  background: transparent;
+  border: 1px solid var(--surface-border);
+  color: var(--input-text);
+}
+
+.income-details-button {
+  min-height: 2.75rem;
+  margin: 0;
+  background: transparent;
+  border: 1px solid var(--surface-border);
+  color: var(--input-text);
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--input-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+input,
+select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 0.5rem;
+  background: var(--input-background);
+  color: var(--input-text);
+}
+
+button {
+  min-height: 2.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--button-background);
+  color: var(--button-text);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.secondary {
+  background: transparent;
+  border: 1px solid var(--surface-border);
+  color: var(--input-text);
+}
+
+.income-source-form {
+  border: 1px solid var(--surface-border);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--surface-background) 94%, var(--input-text) 6%);
+}
+
+.add-income-source {
+  padding-inline: 0.85rem;
+  font-size: 0.85rem;
+}
+
+.icon-button {
+  min-height: 2.25rem;
+  padding: 0.35rem;
+  background: transparent;
+  color: #dc2626;
+}
+
+@media (max-width: 720px) {
+  .income-panel,
+  .income-source-form {
+    grid-template-columns: 1fr;
+  }
+
+  .income-panel .income-source-form,
+  .income-panel .income-source-list {
+    grid-column: auto;
+  }
+}

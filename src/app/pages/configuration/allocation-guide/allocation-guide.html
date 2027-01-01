@@ -1,0 +1,56 @@
+<aside class="zero-budget-guide" aria-label="Zero-budget explanation">
+  <h2>How zero budgeting works</h2>
+  @if (overAllocated()) {
+    <p>
+      Category targets exceed your income. Lower targets until the balance
+      reaches <strong>$0.00</strong>.
+    </p>
+  } @else {
+    <p>
+      Give every dollar a job. Your monthly income minus all category targets
+      should equal <strong>$0.00</strong>.
+    </p>
+  }
+  <div id="allocation-options" class="allocation-options">
+    <div id="allocation-option-manual" class="allocation-option manual-option">
+      @if (overAllocated()) {
+        <strong>Reduce category targets</strong>
+        <p>
+          Open categories below and lower targets by
+          <strong>{{ formatAmount(unallocatedAmount() * -1) }}</strong>
+          until every dollar is covered.
+        </p>
+      } @else {
+        <strong>Choose where it goes</strong>
+        <p>
+          Continue editing category targets below. Allocate the
+          <strong>{{ formatAmount(unallocatedAmount()) }}</strong> left over
+          to the budget categories you want.
+        </p>
+      }
+    </div>
+    <div id="allocation-option-emergency" class="allocation-option shortcut-option">
+      <span class="recommended-label">Recommended for beginners</span>
+      @if (overAllocated()) {
+        <strong>Start with flexible categories</strong>
+        <p>
+          Reduce flexible targets such as entertainment or personal spending
+          first, then review fixed expenses.
+        </p>
+      } @else {
+        <strong>Use emergency savings</strong>
+        <p>
+          If you are unsure where to allocate the remaining money, use your
+          emergency savings category.
+        </p>
+        <button id="allocate-emergency-fund" type="button" class="emergency-allocate-button" (click)="allocateToEmergencyFund.emit()">
+          <span aria-hidden="true">→</span>
+          <span class="emergency-button-copy">
+            <small>Recommended next step</small>
+            Allocate {{ formatAmount(unallocatedAmount()) }} to emergency fund
+          </span>
+        </button>
+      }
+    </div>
+  </div>
+</aside>

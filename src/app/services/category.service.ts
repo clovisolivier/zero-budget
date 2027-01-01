@@ -11,9 +11,28 @@ interface StoredCategory {
   name: string;
   targetMonthlyAmount?: number;
   allocatedAmount?: number;
+  targetAmount?: number;
+  targetFrequency?: 'monthly' | 'bimonthly' | 'annual';
 }
 
-const STORAGE_KEY = 'zero-factory.categories';
+const STORAGE_KEY = 'zero-budget.categories';
+const LEGACY_STORAGE_KEY = 'zero-factory.categories';
+
+const DEFAULT_CATEGORIES: ReadonlyArray<CategoryInput> = [
+  { name: 'Logement', targetMonthlyAmount: 1500 },
+  { name: 'Factures courantes', targetMonthlyAmount: 180 },
+  { name: 'Alimentation', targetMonthlyAmount: 400 },
+  { name: 'Transport', targetMonthlyAmount: 120 },
+  { name: 'Sante', targetMonthlyAmount: 100 },
+  { name: 'Assurances', targetMonthlyAmount: 100 },
+  { name: 'Remboursement des dettes', targetMonthlyAmount: 0 },
+  { name: 'Vie personnelle & famille', targetMonthlyAmount: 300 },
+  { name: 'Dons', targetMonthlyAmount: 50 },
+  { name: 'Loisirs', targetMonthlyAmount: 250 },
+  { name: "Fond d'urgence", targetMonthlyAmount: 300 },
+  { name: 'Epargne & projets', targetMonthlyAmount: 300 },
+  { name: 'Autres', targetMonthlyAmount: 100 },
+];
 
 export class CategoryInUseError extends Error {
   constructor() {
@@ -36,12 +55,29 @@ export class CategoryNameConflictError extends Error {
   }
 }
 
+export class CategoriesInUseError extends Error {
+  constructor() {
+    super('Categories cannot be reset while transactions exist.');
+    this.name = 'CategoriesInUseError';
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class CategoryService {
   private categories: Category[] = [];
 
   constructor(private readonly transactionService: TransactionService) {
-    this.categories = this.load();
+    const storedCategories = this.load();
+    this.categories =
+      storedCategories ??
+      DEFAULT_CATEGORIES.map((category) => ({
+        ...category,
+        id: this.createId(),
+      }));
+
+    if (storedCategories === null) {
+      this.save();
+    }
   }
 
   list(): Category[] {
@@ -55,7 +91,9 @@ export class CategoryService {
 
   create(input: CategoryInput): Category {
     const name = input.name.trim();
-    this.validateTarget(input.targetMonthlyAmount);
+    const targetAmount = input.targetAmount ?? input.targetMonthlyAmount;
+    const targetFrequency = input.targetFrequency ?? 'monthly';
+    this.validateTarget(targetAmount);
     if (this.hasNameConflict(name)) {
       throw new CategoryNameConflictError(name);
     }
@@ -63,6 +101,9 @@ export class CategoryService {
     const category: Category = {
       ...input,
       name,
+      targetAmount,
+      targetFrequency,
+      targetMonthlyAmount: this.toMonthlyAmount(targetAmount, targetFrequency),
       id: this.createId(),
     };
 
@@ -78,14 +119,27 @@ export class CategoryService {
     }
 
     const name = patch.name?.trim() ?? this.categories[index].name;
-    const targetMonthlyAmount =
-      patch.targetMonthlyAmount ?? this.categories[index].targetMonthlyAmount;
-    this.validateTarget(targetMonthlyAmount);
+    const targetAmount =
+      patch.targetAmount ??
+      patch.targetMonthlyAmount ??
+      this.categories[index].targetAmount ??
+      this.categories[index].targetMonthlyAmount;
+    const targetFrequency =
+      patch.targetFrequency ?? this.categories[index].targetFrequency ?? 'monthly';
+    this.validateTarget(targetAmount);
     if (this.hasNameConflict(name, id)) {
       throw new CategoryNameConflictError(name);
     }
 
-    const updated = { ...this.categories[index], ...patch, name, id };
+    const updated = {
+      ...this.categories[index],
+      ...patch,
+      name,
+      targetAmount,
+      targetFrequency,
+      targetMonthlyAmount: this.toMonthlyAmount(targetAmount, targetFrequency),
+      id,
+    };
     this.categories = this.categories.map((category, categoryIndex) =>
       categoryIndex === index ? updated : category,
     );
@@ -109,11 +163,34 @@ export class CategoryService {
     return true;
   }
 
-  private load(): Category[] {
+  reset(): Category[] {
+    if (this.transactionService.list().length > 0) {
+      throw new CategoriesInUseError();
+    }
+
+    this.categories = DEFAULT_CATEGORIES.map((category) => ({
+      ...category,
+      id: this.createId(),
+    }));
+    this.save();
+    return this.list();
+  }
+
+  private load(): Category[] | null {
     try {
-      const serialized = this.storage()?.getItem(STORAGE_KEY);
-      if (!serialized) {
-        return [];
+      const storage = this.storage();
+      let serialized = storage?.getItem(STORAGE_KEY);
+      if (serialized === null && storage) {
+        const legacySerialized = storage.getItem(LEGACY_STORAGE_KEY);
+        if (legacySerialized) {
+          serialized = legacySerialized;
+          storage.setItem(STORAGE_KEY, legacySerialized);
+          storage.removeItem(LEGACY_STORAGE_KEY);
+        }
+      }
+
+      if (serialized === null || serialized === undefined) {
+        return null;
       }
 
       const parsed: unknown = JSON.parse(serialized);
@@ -123,12 +200,23 @@ export class CategoryService {
             .map((category) => ({
               id: category.id,
               name: category.name,
-              targetMonthlyAmount:
-                category.targetMonthlyAmount ?? category.allocatedAmount ?? 0,
+              targetAmount:
+                category.targetAmount ??
+                category.targetMonthlyAmount ??
+                category.allocatedAmount ??
+                0,
+              targetFrequency: category.targetFrequency ?? 'monthly',
+              targetMonthlyAmount: this.toMonthlyAmount(
+                category.targetAmount ??
+                  category.targetMonthlyAmount ??
+                  category.allocatedAmount ??
+                  0,
+                category.targetFrequency ?? 'monthly',
+              ),
             }))
-        : [];
+        : null;
     } catch {
-      return [];
+      return null;
     }
   }
 
@@ -186,6 +274,18 @@ export class CategoryService {
     ) {
       throw new InvalidMonthlyTargetError();
     }
+  }
+
+  private toMonthlyAmount(
+    amount: number,
+    frequency: 'monthly' | 'bimonthly' | 'annual',
+  ): number {
+    const divisors = {
+      monthly: 1,
+      bimonthly: 2,
+      annual: 12,
+    };
+    return amount / divisors[frequency];
   }
 
 }

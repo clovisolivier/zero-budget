@@ -1,0 +1,56 @@
+<section id="allocation-summary" class="summary" aria-label="Category summary">
+  <div id="allocation-summary-income" class="income-summary">
+    <span>Monthly income</span>
+    <strong>
+      {{ monthlyIncome() === null ? 'Enter income' : formatAmount(monthlyIncome()!) }}
+    </strong>
+    <button
+      id="income-summary-edit"
+      type="button"
+      class="income-edit-button"
+      (click)="editIncome.emit()"
+      aria-label="Edit income"
+      title="Edit income"
+    >
+      <span aria-hidden="true">✎</span>
+    </button>
+  </div>
+  <div id="allocation-summary-target">
+    <span>Monthly target</span>
+    <strong>{{ formatAmount(totalMonthlyTarget()) }}</strong>
+  </div>
+  <div
+    id="allocation-summary-balance"
+    [class.needs-allocation]="(unallocatedAmount() ?? 0) > 0"
+    [class.over-allocated]="(unallocatedAmount() ?? 0) < 0"
+    [class.fully-allocated]="unallocatedAmount() === 0"
+  >
+    <span class="allocation-label">
+      @if (unallocatedAmount() === null) {
+        Left to allocate
+      } @else if (unallocatedAmount()! < 0) {
+        Over allocated
+      } @else if (unallocatedAmount() === 0) {
+        Fully allocated
+      } @else {
+        Left to allocate
+      }
+    </span>
+    <strong>
+      {{ unallocatedAmount() === null ? 'Enter salary' : formatAmount(unallocatedAmount()!) }}
+    </strong>
+    @if (unallocatedAmount() === null) {
+      <small>Allocate every dollar of income to continue.</small>
+    } @else if (unallocatedAmount() === 0) {
+      <small>Every dollar is allocated. You are done.</small>
+    } @else if (unallocatedAmount()! > 0) {
+      <small>Allocate this amount to a category before leaving.</small>
+    } @else {
+      <small>Reduce category targets by this amount.</small>
+      <p class="over-allocation-guide">
+        Your category targets exceed your income. Open a category below and
+        lower one or more monthly targets until this amount is $0.00.
+      </p>
+    }
+  </div>
+</section>

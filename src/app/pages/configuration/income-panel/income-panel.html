@@ -1,0 +1,132 @@
+@if (incomePanelVisible()) {
+  <section id="income-panel" class="panel income-panel">
+  @if (!showIncomePanel) {
+    <div id="income-panel-heading-collapsed" class="income-heading">
+      <h2>Income sources</h2>
+      <strong>{{ monthlyIncome() === null ? 'Enter income' : formatAmount(monthlyIncome()!) + ' / month' }}</strong>
+    </div>
+    <button id="income-panel-edit" type="button" class="secondary edit-income-panel" (click)="openIncomePanel()">
+      Edit income
+    </button>
+  }
+
+  @if (showIncomePanel) {
+    <div id="income-panel-heading-expanded" class="income-heading">
+      <h2>Income sources</h2>
+      <strong>{{ monthlyIncome() === null ? 'Enter income' : formatAmount(monthlyIncome()!) + ' / month' }}</strong>
+    </div>
+    <label>
+      Income source
+      <input
+        name="incomeAmount"
+        [ngModel]="incomeAmount()"
+        (ngModelChange)="incomeAmount.set($event)"
+        type="number"
+        min="0"
+        step="0.01"
+        placeholder="0.00"
+      />
+    </label>
+    <label>
+      Frequency
+      <select
+        name="incomeFrequency"
+        [ngModel]="incomeFrequency()"
+        (ngModelChange)="incomeFrequency.set($event)"
+      >
+        <option value="monthly">Monthly</option>
+        <option value="biweekly">Every 2 weeks</option>
+        <option value="weekly">Weekly</option>
+      </select>
+    </label>
+  }
+
+  @if (showIncomePanel && showIncomeSourceForm) {
+    <form class="income-source-form" (ngSubmit)="addIncomeSource()">
+      <label>
+        Income source
+        <input
+          name="incomeSourceName"
+          [(ngModel)]="incomeSourceName"
+          autocomplete="off"
+          placeholder="e.g. Rental income"
+        />
+      </label>
+      <label>
+        Amount
+        <input
+          name="incomeSourceAmount"
+          [(ngModel)]="incomeSourceAmount"
+          type="number"
+          min="0"
+          step="0.01"
+          required
+          placeholder="0.00"
+        />
+      </label>
+      <label>
+        Frequency
+        <select name="incomeSourceFrequency" [(ngModel)]="incomeSourceFrequency">
+          <option value="monthly">Monthly</option>
+          <option value="biweekly">Every 2 weeks</option>
+          <option value="weekly">Weekly</option>
+        </select>
+      </label>
+      <div id="income-source-actions" class="income-source-actions">
+        <button id="income-source-submit" type="submit">Add source</button>
+        <button id="income-source-cancel" type="button" class="secondary" (click)="showIncomeSourceForm = false">Cancel</button>
+      </div>
+    </form>
+  } @else if (showIncomePanel) {
+    <div id="income-panel-actions" class="income-actions">
+      @if (incomeSources().length > 0) {
+        <button
+          id="income-details-toggle"
+          type="button"
+          class="secondary income-details-button"
+          (click)="showIncomeDetails = !showIncomeDetails"
+          [attr.aria-expanded]="showIncomeDetails"
+        >
+          {{ showIncomeDetails ? 'Hide details' : 'View income details' }}
+        </button>
+      }
+      <button id="income-source-add" type="button" class="secondary add-income-source" (click)="showIncomeSourceForm = true">
+        + Add income source
+      </button>
+    </div>
+  }
+
+  @if (showIncomePanel && incomeSources().length > 0 && showIncomeDetails) {
+    <ul class="income-source-list">
+      @for (source of incomeSources(); track source.id) {
+        <li>
+          <div id="income-source-{{ source.id }}">
+            <strong>{{ source.name }}</strong>
+            <span>
+              {{ formatAmount(source.amount) }}
+              {{ source.frequency === 'weekly' ? 'weekly' : source.frequency === 'biweekly' ? 'biweekly' : 'monthly' }}
+              · {{ formatAmount(monthlyIncomeSourceAmount(source)) }} monthly
+            </span>
+          </div>
+          <button
+            id="income-source-remove-{{ source.id }}"
+            type="button"
+            class="icon-button danger"
+            (click)="removeIncomeSource(source.id)"
+            [attr.aria-label]="'Remove ' + source.name"
+            title="Remove income"
+          >
+            <span aria-hidden="true">🗑</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (showIncomePanel) {
+    <button id="income-panel-hide" type="button" class="secondary hide-income-panel" (click)="incomePanelVisible.set(false)">
+      Hide income
+    </button>
+  }
+  </section>
+}
