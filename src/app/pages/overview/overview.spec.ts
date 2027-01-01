@@ -16,7 +16,7 @@ describe('Overview', () => {
     const transactionService = TestBed.inject(TransactionService);
     const category = categoryService.create({
       name: 'Groceries',
-      allocatedAmount: 500,
+      targetMonthlyAmount: 500,
     });
     allocationService.set(category.id, '2026-12', 450);
     transactionService.create({

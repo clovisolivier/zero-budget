@@ -7,23 +7,43 @@ describe('Configuration', () => {
     localStorage.clear();
   });
 
-  it('stores the entered allocation for the active month', () => {
+  it('stores the entered monthly target', () => {
     const fixture = TestBed.createComponent(Configuration);
     const component = fixture.componentInstance as unknown as {
       name: string;
-      allocatedAmount: number | null;
-      activeMonth: string;
+      targetMonthlyAmount: number | null;
       createCategory(): void;
-      allocationFor(categoryId: string): number;
-      categories: { (): { id: string }[] };
+      categories: { (): { id: string; targetMonthlyAmount: number }[] };
     };
 
     component.name = 'Groceries';
-    component.allocatedAmount = 450;
-    component.activeMonth = '2026-12';
+    component.targetMonthlyAmount = 450;
     component.createCategory();
 
-    const categoryId = component.categories()[0].id;
-    expect(component.allocationFor(categoryId)).toBe(450);
+    expect(component.categories()[0].targetMonthlyAmount).toBe(450);
+  });
+
+  it('creates a category with a zero monthly target when the field is empty', () => {
+    const fixture = TestBed.createComponent(Configuration);
+    const component = fixture.componentInstance as unknown as {
+      name: string;
+      targetMonthlyAmount: number | null;
+      createCategory(): void;
+      categories: { (): { id: string; targetMonthlyAmount: number }[] };
+    };
+
+    component.name = 'Groceries';
+    component.targetMonthlyAmount = null;
+    component.createCategory();
+
+    expect(component.categories()[0].targetMonthlyAmount).toBe(0);
+  });
+
+  it('does not render a month selector', () => {
+    const fixture = TestBed.createComponent(Configuration);
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('input[type="month"]')).toBeNull();
   });
 });

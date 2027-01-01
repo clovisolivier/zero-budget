@@ -6,12 +6,26 @@ import { TransactionService } from './transaction.service';
 export type CategoryInput = Omit<Category, 'id'>;
 export type CategoryPatch = Partial<CategoryInput>;
 
+interface StoredCategory {
+  id: string;
+  name: string;
+  targetMonthlyAmount?: number;
+  allocatedAmount?: number;
+}
+
 const STORAGE_KEY = 'zero-factory.categories';
 
 export class CategoryInUseError extends Error {
   constructor() {
     super('This category cannot be deleted because it has transactions.');
     this.name = 'CategoryInUseError';
+  }
+}
+
+export class InvalidMonthlyTargetError extends Error {
+  constructor() {
+    super('Monthly target must be a finite number greater than or equal to zero.');
+    this.name = 'InvalidMonthlyTargetError';
   }
 }
 
@@ -41,6 +55,7 @@ export class CategoryService {
 
   create(input: CategoryInput): Category {
     const name = input.name.trim();
+    this.validateTarget(input.targetMonthlyAmount);
     if (this.hasNameConflict(name)) {
       throw new CategoryNameConflictError(name);
     }
@@ -63,6 +78,9 @@ export class CategoryService {
     }
 
     const name = patch.name?.trim() ?? this.categories[index].name;
+    const targetMonthlyAmount =
+      patch.targetMonthlyAmount ?? this.categories[index].targetMonthlyAmount;
+    this.validateTarget(targetMonthlyAmount);
     if (this.hasNameConflict(name, id)) {
       throw new CategoryNameConflictError(name);
     }
@@ -100,7 +118,14 @@ export class CategoryService {
 
       const parsed: unknown = JSON.parse(serialized);
       return Array.isArray(parsed)
-        ? parsed.filter((item): item is Category => this.isCategory(item))
+        ? parsed
+            .filter((item): item is StoredCategory => this.isStoredCategory(item))
+            .map((category) => ({
+              id: category.id,
+              name: category.name,
+              targetMonthlyAmount:
+                category.targetMonthlyAmount ?? category.allocatedAmount ?? 0,
+            }))
         : [];
     } catch {
       return [];
@@ -131,7 +156,7 @@ export class CategoryService {
     return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   }
 
-  private isCategory(value: unknown): value is Category {
+  private isStoredCategory(value: unknown): value is StoredCategory {
     if (typeof value !== 'object' || value === null) {
       return false;
     }
@@ -140,7 +165,8 @@ export class CategoryService {
     return (
       typeof category['id'] === 'string' &&
       typeof category['name'] === 'string' &&
-      typeof category['allocatedAmount'] === 'number'
+      (typeof category['targetMonthlyAmount'] === 'number' ||
+        typeof category['allocatedAmount'] === 'number')
     );
   }
 
@@ -152,4 +178,14 @@ export class CategoryService {
         category.name.trim().toLocaleLowerCase() === normalizedName,
     );
   }
+
+  private validateTarget(targetMonthlyAmount: number): void {
+    if (
+      !Number.isFinite(targetMonthlyAmount) ||
+      targetMonthlyAmount < 0
+    ) {
+      throw new InvalidMonthlyTargetError();
+    }
+  }
+
 }
