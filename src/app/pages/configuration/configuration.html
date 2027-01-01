@@ -81,6 +81,25 @@
   @if (categories().length === 0) {
     <p>No categories yet.</p>
   } @else {
+    <form (ngSubmit)="applyTemplate()">
+      <h2>Monthly budget template</h2>
+      <p>Targets are optional and do not overwrite allocations already set for a month.</p>
+      @for (category of categories(); track category.id) {
+        <label>
+          {{ category.name }} target
+          <input
+            [name]="'template-' + category.id"
+            [(ngModel)]="templateValues[category.id]"
+            type="number"
+            min="0"
+            step="0.01"
+          />
+        </label>
+        <button type="button" (click)="saveTemplate(category.id)">Save target</button>
+      }
+      <button type="submit">Apply template to month</button>
+    </form>
+
     <ul>
       @for (category of categories(); track category.id) {
         <li>

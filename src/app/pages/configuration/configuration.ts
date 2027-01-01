@@ -7,6 +7,7 @@ import {
   CategoryNameConflictError,
   CategoryService,
 } from '../../services/category.service';
+import { BudgetTemplateService } from '../../services/budget-template.service';
 import { MonthlyAllocationService } from '../../services/monthly-allocation.service';
 
 @Component({
@@ -18,6 +19,7 @@ import { MonthlyAllocationService } from '../../services/monthly-allocation.serv
 export class Configuration {
   private readonly categoryService = inject(CategoryService);
   private readonly monthlyAllocationService = inject(MonthlyAllocationService);
+  private readonly budgetTemplateService = inject(BudgetTemplateService);
 
   protected readonly categories = signal<Category[]>(this.categoryService.list());
   protected name = '';
@@ -28,6 +30,7 @@ export class Configuration {
   protected categoryError = '';
   protected activeMonth = new Date().toISOString().slice(0, 7);
   protected allocationValues: Record<string, number | null> = {};
+  protected templateValues: Record<string, number | null> = {};
   protected transferFrom = '';
   protected transferTo = '';
   protected transferAmount: number | null = null;
@@ -35,7 +38,9 @@ export class Configuration {
   protected transferError = '';
 
   constructor() {
+    this.applyTemplateToCurrentMonth();
     this.refreshAllocationValues();
+    this.refreshTemplateValues();
   }
 
   protected createCategory(): void {
@@ -116,6 +121,21 @@ export class Configuration {
   }
 
   protected changeMonth(): void {
+    this.applyTemplateToCurrentMonth();
+    this.refreshAllocationValues();
+  }
+
+  protected saveTemplate(categoryId: string): void {
+    const amount = this.templateValues[categoryId];
+    if (amount === null || amount === undefined || amount < 0) {
+      return;
+    }
+
+    this.budgetTemplateService.set(categoryId, amount);
+  }
+
+  protected applyTemplate(): void {
+    this.budgetTemplateService.apply(this.activeMonth);
     this.refreshAllocationValues();
   }
 
@@ -160,6 +180,7 @@ export class Configuration {
   private refreshCategories(): void {
     this.categories.set(this.categoryService.list());
     this.refreshAllocationValues();
+    this.refreshTemplateValues();
   }
 
   private refreshAllocationValues(): void {
@@ -169,6 +190,22 @@ export class Configuration {
         this.allocationFor(category.id),
       ]),
     );
+  }
+
+  private refreshTemplateValues(): void {
+    this.templateValues = Object.fromEntries(
+      this.categories().map((category) => [
+        category.id,
+        this.budgetTemplateService.get(category.id),
+      ]),
+    );
+  }
+
+  private applyTemplateToCurrentMonth(): void {
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    if (this.activeMonth >= currentMonth) {
+      this.budgetTemplateService.apply(this.activeMonth);
+    }
   }
 
   private categoryErrorMessage(error: unknown): string {

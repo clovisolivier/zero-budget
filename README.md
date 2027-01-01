@@ -26,6 +26,8 @@ npm install
   with a `0` fallback when no allocation exists
 - Reallocate monthly allocations between categories or to/from the
   unallocated amount
+- Define optional per-category monthly budget targets and apply them to
+  future months without overwriting manual allocations
 - Display each transaction's category name with an explicit fallback for
   orphaned category references
 - Calculate each category balance from its allocated amount, inflows, and
