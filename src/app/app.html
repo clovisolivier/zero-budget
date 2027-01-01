@@ -7,8 +7,12 @@
     type="button"
     (click)="toggleTheme()"
     [attr.aria-label]="theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+    [attr.aria-pressed]="theme() === 'dark'"
   >
-    {{ theme() === 'dark' ? 'Light theme' : 'Dark theme' }}
+    <span class="theme-toggle__icon" aria-hidden="true">
+      {{ theme() === 'dark' ? '☀' : '☾' }}
+    </span>
+    <span>{{ theme() === 'dark' ? 'Light' : 'Dark' }}</span>
   </button>
 </nav>
 

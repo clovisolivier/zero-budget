@@ -29,7 +29,7 @@ describe('App', () => {
     expect(compiled.textContent).toContain('Configuration');
     expect(compiled.textContent).toContain('Overview');
     expect(compiled.textContent).toContain('Transactions');
-    expect(compiled.textContent).toContain('Dark theme');
+    expect(compiled.textContent).toContain('Dark');
   });
 
   it('toggles and persists the theme', () => {
@@ -44,6 +44,6 @@ describe('App', () => {
 
     expect(document.documentElement.dataset['theme']).toBe('dark');
     expect(localStorage.getItem('zero-factory.theme')).toBe('dark');
-    expect(button.textContent).toContain('Light theme');
+    expect(button.textContent).toContain('Light');
   });
 });
