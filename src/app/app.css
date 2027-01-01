@@ -1,8 +1,8 @@
 :host {
   display: block;
   min-height: 100vh;
-  background: #f7f7fb;
-  color: #1f2937;
+  background: var(--app-background);
+  color: var(--app-text);
   font-family: Arial, sans-serif;
 }
 
@@ -10,15 +10,19 @@ nav {
   display: flex;
   gap: 1rem;
   padding: 1rem 2rem;
-  background: #263238;
+  background: var(--navigation-background);
 }
 
 nav a {
-  color: white;
+  color: var(--navigation-text);
   text-decoration: none;
 }
 
 nav a.active {
   font-weight: bold;
   text-decoration: underline;
+}
+
+.theme-toggle {
+  margin-left: auto;
 }

@@ -2,6 +2,14 @@
   <a routerLink="/configuration" routerLinkActive="active">Configuration</a>
   <a routerLink="/overview" routerLinkActive="active">Overview</a>
   <a routerLink="/transactions" routerLinkActive="active">Transactions</a>
+  <button
+    class="theme-toggle"
+    type="button"
+    (click)="toggleTheme()"
+    [attr.aria-label]="theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+  >
+    {{ theme() === 'dark' ? 'Light theme' : 'Dark theme' }}
+  </button>
 </nav>
 
 <router-outlet />

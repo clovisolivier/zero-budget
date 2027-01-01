@@ -1,1 +1,56 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  color-scheme: light;
+  --app-background: #f7f7fb;
+  --app-text: #1f2937;
+  --surface-background: #ffffff;
+  --surface-border: #ccd2d8;
+  --navigation-background: #263238;
+  --navigation-text: #ffffff;
+  --link-text: #075ea8;
+  --input-background: #ffffff;
+  --input-text: #1f2937;
+  --button-background: #263238;
+  --button-text: #ffffff;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --app-background: #111827;
+  --app-text: #f3f4f6;
+  --surface-background: #1f2937;
+  --surface-border: #4b5563;
+  --navigation-background: #020617;
+  --navigation-text: #f9fafb;
+  --link-text: #93c5fd;
+  --input-background: #111827;
+  --input-text: #f9fafb;
+  --button-background: #e5e7eb;
+  --button-text: #111827;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--app-background);
+  color: var(--app-text);
+}
+
+button,
+input,
+select {
+  background: var(--input-background);
+  color: var(--input-text);
+}
+
+button {
+  background: var(--button-background);
+  color: var(--button-text);
+}
+
+a {
+  color: var(--link-text);
+}
