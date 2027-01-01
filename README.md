@@ -30,6 +30,8 @@ npm install
   outflows
 - View monthly allocation, inflows, outflows, and net balance for every
   category from the Overview page
+- Switch between light and dark themes from the common navigation; the
+  preference is persisted locally and defaults to the system preference
 - Persist categories and transactions in browser `localStorage`; the in-memory
   cache remains available if browser storage cannot be accessed
 

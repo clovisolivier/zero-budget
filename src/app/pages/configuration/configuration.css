@@ -11,8 +11,8 @@ form {
   align-items: end;
   margin-bottom: 1.5rem;
   padding: 1rem;
-  background: white;
-  border: 1px solid #d9dce5;
+  background: var(--surface-background);
+  border: 1px solid var(--surface-border);
   border-radius: 0.5rem;
 }
 
@@ -22,7 +22,7 @@ form h2 {
 }
 
 .error {
-  color: #b42318;
+  color: #dc2626;
 }
 
 label {
@@ -35,21 +35,24 @@ input {
   box-sizing: border-box;
   width: 100%;
   padding: 0.5rem;
-  border: 1px solid #aeb4c1;
+  border: 1px solid var(--surface-border);
   border-radius: 0.25rem;
+  background: var(--input-background);
+  color: var(--input-text);
 }
 
 button {
   padding: 0.5rem 0.75rem;
   border: 0;
   border-radius: 0.25rem;
-  background: #3f51b5;
-  color: white;
+  background: var(--button-background);
+  color: var(--button-text);
   cursor: pointer;
 }
 
 button[type='button'] {
-  background: #64748b;
+  background: var(--button-background);
+  color: var(--button-text);
 }
 
 ul {
@@ -64,8 +67,8 @@ li {
   align-items: center;
   gap: 0.5rem;
   padding: 1rem;
-  background: white;
-  border: 1px solid #d9dce5;
+  background: var(--surface-background);
+  border: 1px solid var(--surface-border);
   border-radius: 0.5rem;
 }
 

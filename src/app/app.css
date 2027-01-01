@@ -1,8 +1,8 @@
 :host {
   display: block;
   min-height: 100vh;
-  background: #f7f7fb;
-  color: #1f2937;
+  background: var(--app-background);
+  color: var(--app-text);
   font-family: Arial, sans-serif;
 }
 
@@ -10,15 +10,60 @@ nav {
   display: flex;
   gap: 1rem;
   padding: 1rem 2rem;
-  background: #263238;
+  background: var(--navigation-background);
 }
 
 nav a {
-  color: white;
+  color: var(--navigation-text);
   text-decoration: none;
 }
 
 nav a.active {
   font-weight: bold;
   text-decoration: underline;
+}
+
+.theme-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  color: var(--navigation-text);
+  cursor: pointer;
+  font: inherit;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.theme-toggle:hover {
+  border-color: rgb(255 255 255 / 65%);
+  background: rgb(255 255 255 / 20%);
+}
+
+.theme-toggle:active {
+  transform: scale(0.97);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--navigation-text);
+  outline-offset: 2px;
+}
+
+.theme-toggle__icon {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: var(--navigation-text);
+  color: var(--navigation-background);
+  font-size: 1rem;
+  line-height: 1;
 }
