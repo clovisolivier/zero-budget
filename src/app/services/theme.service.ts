@@ -2,7 +2,7 @@ import { Injectable, signal } from '@angular/core';
 
 export type Theme = 'light' | 'dark';
 
-const STORAGE_KEY = 'zero-factory.theme';
+const STORAGE_KEY = 'zero-budget.theme';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {

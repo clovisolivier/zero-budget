@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "zero-factory": {
+    "zero-budget": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -57,10 +57,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "zero-factory:build:production"
+              "buildTarget": "zero-budget:build:production"
             },
             "development": {
-              "buildTarget": "zero-factory:build:development"
+              "buildTarget": "zero-budget:build:development"
             }
           },
           "defaultConfiguration": "development"

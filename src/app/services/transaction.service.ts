@@ -5,7 +5,7 @@ import { Transaction } from '../models/transaction';
 export type TransactionInput = Omit<Transaction, 'id'>;
 export type TransactionPatch = Partial<TransactionInput>;
 
-const STORAGE_KEY = 'zero-factory.transactions';
+const STORAGE_KEY = 'zero-budget.transactions';
 
 @Injectable({ providedIn: 'root' })
 export class TransactionService {

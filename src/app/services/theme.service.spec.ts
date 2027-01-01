@@ -6,7 +6,7 @@ describe('ThemeService', () => {
   });
 
   it('restores a persisted theme', () => {
-    localStorage.setItem('zero-factory.theme', 'dark');
+    localStorage.setItem('zero-budget.theme', 'dark');
 
     new ThemeService();
 
