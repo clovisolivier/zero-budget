@@ -1,5 +1,5 @@
 {
-  "name": "zero-factory",
+  "name": "zero-budget",
   "env": {
     "production": {},
     "preview": {}
@@ -7,11 +7,11 @@
   "deploy": {
     "install": "npm install",
     "build": "npm run build",
-    "output_directory": "dist/zero-factory/browser"
+    "output_directory": "dist/zero-budget/browser"
   },
   "backend": {
     "auth": {
-      "appName": "zero-factory",
+      "appName": "zero-budget",
       "emailAndPassword": {
         "enabled": true
       }

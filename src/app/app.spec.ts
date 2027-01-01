@@ -43,7 +43,7 @@ describe('App', () => {
     fixture.detectChanges();
 
     expect(document.documentElement.dataset['theme']).toBe('dark');
-    expect(localStorage.getItem('zero-factory.theme')).toBe('dark');
+    expect(localStorage.getItem('zero-budget.theme')).toBe('dark');
     expect(button.textContent).toContain('Light');
   });
 });

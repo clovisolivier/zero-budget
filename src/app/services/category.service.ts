@@ -6,7 +6,7 @@ import { TransactionService } from './transaction.service';
 export type CategoryInput = Omit<Category, 'id'>;
 export type CategoryPatch = Partial<CategoryInput>;
 
-const STORAGE_KEY = 'zero-factory.categories';
+const STORAGE_KEY = 'zero-budget.categories';
 
 export class CategoryInUseError extends Error {
   constructor() {

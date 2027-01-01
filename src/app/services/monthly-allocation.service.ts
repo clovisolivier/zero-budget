@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 import { MonthlyAllocation } from '../models/monthly-allocation';
 
-const STORAGE_KEY = 'zero-factory.monthly-allocations';
+const STORAGE_KEY = 'zero-budget.monthly-allocations';
 
 export interface ReallocationResult {
   sourceAmount: number | null;

@@ -1,4 +1,4 @@
-# zero-factory
+# zero-budget
 
 Budget app built on AWS Amplify Gen 3 with Angular.
 
@@ -128,7 +128,7 @@ aws amplifygen3 deploy --env production
 ```
 
 The Amplify build uses the repository root and publishes
-`dist/zero-factory/browser`.
+`dist/zero-budget/browser`.
 
 ## Run locally
 
