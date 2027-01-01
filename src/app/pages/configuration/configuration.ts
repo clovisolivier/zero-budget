@@ -28,11 +28,7 @@ export class Configuration {
 
   protected createCategory(): void {
     const name = this.name.trim();
-    if (
-      !name ||
-      this.targetMonthlyAmount === null ||
-      this.targetMonthlyAmount < 0
-    ) {
+    if (!name || (this.targetMonthlyAmount ?? 0) < 0) {
       return;
     }
 
@@ -40,7 +36,7 @@ export class Configuration {
     try {
       this.categoryService.create({
         name,
-        targetMonthlyAmount: this.targetMonthlyAmount,
+        targetMonthlyAmount: this.targetMonthlyAmount ?? 0,
       });
     } catch (error) {
       this.categoryError = this.categoryErrorMessage(error);
