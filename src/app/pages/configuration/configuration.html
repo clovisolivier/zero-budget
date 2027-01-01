@@ -16,6 +16,48 @@
     />
   </label>
 
+  @if (categories().length > 0) {
+    <form (ngSubmit)="reallocate()">
+      <h2>Reallocate monthly amount</h2>
+      @if (transferMessage) {
+        <p class="success" role="status">{{ transferMessage }}</p>
+      }
+      @if (transferError) {
+        <p class="error" role="alert">{{ transferError }}</p>
+      }
+      <label>
+        From
+        <select name="transferFrom" [(ngModel)]="transferFrom" required>
+          <option value="">Unallocated</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        To
+        <select name="transferTo" [(ngModel)]="transferTo" required>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+          <option value="">Unallocated</option>
+        </select>
+      </label>
+      <label>
+        Amount
+        <input
+          name="transferAmount"
+          [(ngModel)]="transferAmount"
+          type="number"
+          min="0.01"
+          step="0.01"
+          required
+        />
+      </label>
+      <button type="submit">Transfer</button>
+    </form>
+  }
+
   <form (ngSubmit)="createCategory()">
     <h2>Add category</h2>
     <label>

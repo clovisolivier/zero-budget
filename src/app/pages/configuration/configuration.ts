@@ -28,6 +28,11 @@ export class Configuration {
   protected categoryError = '';
   protected activeMonth = new Date().toISOString().slice(0, 7);
   protected allocationValues: Record<string, number | null> = {};
+  protected transferFrom = '';
+  protected transferTo = '';
+  protected transferAmount: number | null = null;
+  protected transferMessage = '';
+  protected transferError = '';
 
   constructor() {
     this.refreshAllocationValues();
@@ -112,6 +117,31 @@ export class Configuration {
 
   protected changeMonth(): void {
     this.refreshAllocationValues();
+  }
+
+  protected reallocate(): void {
+    this.transferMessage = '';
+    this.transferError = '';
+
+    if (this.transferAmount === null) {
+      this.transferError = 'Enter a transfer amount.';
+      return;
+    }
+
+    try {
+      this.monthlyAllocationService.transfer(
+        this.transferFrom || null,
+        this.transferTo || null,
+        this.activeMonth,
+        this.transferAmount,
+      );
+      this.transferMessage = 'Allocation transferred successfully.';
+      this.transferAmount = null;
+      this.refreshAllocationValues();
+    } catch (error) {
+      this.transferError =
+        error instanceof Error ? error.message : 'Unable to transfer allocation.';
+    }
   }
 
   protected allocationFor(categoryId: string): number {
