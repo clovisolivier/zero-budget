@@ -1,0 +1,41 @@
+<main>
+  <h1>Monthly overview</h1>
+
+  <label class="month-selector">
+    Budget month
+    <input
+      name="activeMonth"
+      [(ngModel)]="activeMonth"
+      (ngModelChange)="changeMonth()"
+      type="month"
+      required
+    />
+  </label>
+
+  @if (summaries().length === 0) {
+    <p>No categories yet.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Allocation</th>
+          <th>Inflow</th>
+          <th>Outflow</th>
+          <th>Balance</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (summary of summaries(); track summary.category.id) {
+          <tr>
+            <td>{{ summary.category.name }}</td>
+            <td>{{ summary.allocation }}</td>
+            <td>{{ summary.inflow }}</td>
+            <td>{{ summary.outflow }}</td>
+            <td>{{ summary.balance }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</main>

@@ -23,6 +23,7 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Configuration');
+    expect(compiled.textContent).toContain('Overview');
     expect(compiled.textContent).toContain('Transactions');
   });
 });

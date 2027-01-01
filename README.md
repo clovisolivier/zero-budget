@@ -28,6 +28,8 @@ npm install
   orphaned category references
 - Calculate each category balance from its allocated amount, inflows, and
   outflows
+- View monthly allocation, inflows, outflows, and net balance for every
+  category from the Overview page
 - Persist categories and transactions in browser `localStorage`; the in-memory
   cache remains available if browser storage cannot be accessed
 
